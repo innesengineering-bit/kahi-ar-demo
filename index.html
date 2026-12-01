@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>KAHI · 3D menyu (DEMO)</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+:root{--g:#195435;--ink:#22191D;--mu:#5d5559;--bg:#F6F3EC;--card:#fff;--line:#E7E2D6;--wbg:#FCF1DC;--w:#8A5300;--ac:#9B2D3A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:800;font-size:20px;color:var(--g);letter-spacing:.02em}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;background:var(--wbg);color:var(--w);border-radius:999px;padding:4px 10px}
+h1{font-size:22px;margin:0}
+.lead{margin:2px 0 0;color:var(--mu);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;display:grid;gap:10px}
+model-viewer{width:100%;height:min(62vh,420px);background:#F4EFE6;border-radius:16px;--poster-color:#F4EFE6}
+.ar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);border:0;border-radius:14px;background:var(--g);color:#fff;font:600 16px/1 inherit;font-family:inherit;padding:14px 20px;min-height:48px;box-shadow:0 6px 18px rgba(25,84,53,.3)}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta span{font-size:13px;background:#F1EEE6;border-radius:999px;padding:5px 10px;color:var(--mu)}
+.st{font-size:13.5px;color:var(--mu);margin:0}
+.warn{font-size:13px;background:var(--wbg);color:var(--w);border-radius:12px;padding:10px 12px;margin:0}
+ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--mu)}
+footer{font-size:12px;color:var(--mu);text-align:center}
+</style>
+</head>
+<body>
+<main>
+ <header><span class="brand">KAHI</span><span class="tag">DEMO · SINAQ</span></header>
+ <section>
+  <h1>Salmon bowl — 3D və AR</h1>
+  <p class="lead">Yeməyi fırlat, yaxınlaşdır və «Masamda gör» ilə kamerada masanın üstündə real ölçüdə bax.</p>
+ </section>
+ <section class="card">
+  <model-viewer id="mv" src="salmon_bowl_demo.glb" alt="Salmon bowl 3D modeli (DEMO)"
+   camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1"
+   ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+   interaction-prompt="auto">
+   <button slot="ar-button" class="ar">Masamda gör</button>
+  </model-viewer>
+  <div class="meta"><span>Boşqab: 18 sm</span><span>Porsiya: 377 q</span></div>
+  <p class="st" id="st">Model yüklənir…</p>
+  <p class="warn">DEMO model — real KAHI çəkilişi deyil. Real foto çəkilişindən sonra əvəz olunacaq.</p>
+ </section>
+ <section class="card">
+  <b>Necə yoxlamalı</b>
+  <ol>
+   <li>Bir barmaqla fırlat, iki barmaqla yaxınlaşdır.</li>
+   <li>«Masamda gör» düyməsinə bas, kameraya icazə ver.</li>
+   <li>Telefonu masaya tut, yavaş-yavaş tərpət — səth tapılanda yemək masada görünür.</li>
+  </ol>
+ </section>
+ <footer>KAHI Smart Dining · sınaq səhifəsi</footer>
+</main>
+<script>
+const mv=document.getElementById('mv'),st=document.getElementById('st');
+mv.addEventListener('load',()=>{st.textContent=mv.canActivateAR
+ ?'Hazırdır. «Masamda gör» — kamera ilə masada real ölçüdə.'
+ :'3D baxış işləyir. Bu cihazda və ya brauzerdə AR mümkün deyil (AR üçün iPhone Safari və ya Android Chrome lazımdır).';});
+mv.addEventListener('error',()=>{st.textContent='Model yüklənmədi — səhifəni yeniləyin.';});
+mv.addEventListener('ar-status',e=>{if(e.detail.status==='failed')st.textContent='AR açılmadı. Android-də «Google Play Services for AR» quraşdırılıb-quraşdırılmadığını yoxlayın.';});
+</script>
+</body>
+</html>
