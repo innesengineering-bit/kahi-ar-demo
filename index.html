@@ -25,6 +25,8 @@ model-viewer{width:100%;height:min(62vh,420px);background:#F4EFE6;border-radius:
 .warn{font-size:13px;background:var(--wbg);color:var(--w);border-radius:12px;padding:10px 12px;margin:0}
 ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--mu)}
 footer{font-size:12px;color:var(--mu);text-align:center}
+.btn2{display:block;text-align:center;text-decoration:none;border-radius:14px;border:1.5px solid var(--g);color:var(--g);font-weight:600;padding:12px 14px;min-height:48px}
+pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Menlo,monospace;background:#F7F5F0;border-radius:12px;padding:10px;margin:0}
 </style>
 </head>
 <body>
@@ -45,6 +47,18 @@ footer{font-size:12px;color:var(--mu);text-align:center}
   <p class="st" id="st">Model yüklənir…</p>
   <p class="warn">DEMO model — real KAHI çəkilişi deyil. Real foto çəkilişindən sonra əvəz olunacaq.</p>
  </section>
+ <section class="card" id="alt">
+  <b>«Masamda gör» açılmırsa — başqa yolla sına</b>
+  <a class="btn2" id="sv1" href="#">1) Google AR ilə aç (Android)</a>
+  <a class="btn2" id="sv2" href="#" target="_blank" rel="noopener">2) Google AR — veb link (Android)</a>
+  <a class="btn2" id="ql" rel="ar" href="#">3) iPhone: Quick Look</a>
+  <small class="st">Hansı düymə işlədisə, Claude-a yazın — maketə o yolu qoyacağıq.</small>
+ </section>
+ <section class="card">
+  <b>Diaqnostika</b>
+  <pre id="dg">yoxlanır…</pre>
+  <small class="st">Heç biri açılmasa, bu bölmənin ekran şəklini Claude-a göndərin.</small>
+ </section>
  <section class="card">
   <b>Necə yoxlamalı</b>
   <ol>
@@ -61,7 +75,31 @@ mv.addEventListener('load',()=>{st.textContent=mv.canActivateAR
  ?'Hazırdır. «Masamda gör» — kamera ilə masada real ölçüdə.'
  :'3D baxış işləyir. Bu cihazda və ya brauzerdə AR mümkün deyil (AR üçün iPhone Safari və ya Android Chrome lazımdır).';});
 mv.addEventListener('error',()=>{st.textContent='Model yüklənmədi — səhifəni yeniləyin.';});
-mv.addEventListener('ar-status',e=>{if(e.detail.status==='failed')st.textContent='AR açılmadı. Android-də «Google Play Services for AR» quraşdırılıb-quraşdırılmadığını yoxlayın.';});
+const log=[];const dg=document.getElementById('dg');
+const show=()=>{dg.textContent=log.join('\n');};
+mv.addEventListener('ar-status',e=>{log.push('AR vəziyyəti: '+e.detail.status+(e.detail.reason?' ('+e.detail.reason+')':''));show();
+ if(e.detail.status==='failed')st.textContent='AR açılmadı. Aşağıdakı «başqa yolla sına» düymələrini yoxlayın.';});
+/* alternativ yollar: model açıq URL-dədir */
+const glb=new URL('salmon_bowl_demo.glb',location.href).href;
+const page=location.href.split('#')[0];
+const svq='file='+encodeURIComponent(glb)+'&mode=ar_preferred&title='+encodeURIComponent('Salmon bowl (DEMO)')+'&resizable=false';
+document.getElementById('sv1').href='intent://arvr.google.com/scene-viewer/1.0?'+svq+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(page)+';end;';
+document.getElementById('sv2').href='https://arvr.google.com/scene-viewer/1.0?'+svq;
+const ql=document.getElementById('ql');
+ql.addEventListener('click',ev=>{ev.preventDefault();try{log.push('Quick Look/AR başladılır…');show();mv.activateAR();}catch(e){log.push('AR xətası: '+e);show();}});
+(async()=>{
+ const ua=navigator.userAgent;
+ log.push('Cihaz: '+(/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':'kompüter'));
+ log.push('Brauzer: '+(/SamsungBrowser/.test(ua)?'Samsung Internet':/CriOS|Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'digər'));
+ log.push('Android versiyası: '+((ua.match(/Android ([\d.]+)/)||[])[1]||'—'));
+ let xr='yoxdur';try{if(navigator.xr)xr=(await navigator.xr.isSessionSupported('immersive-ar'))?'dəstəklənir':'dəstəklənmir';}catch(e){xr='xəta: '+e.name;}
+ log.push('WebXR AR (brauzer içində): '+xr);
+ log.push('Model: '+glb);
+ show();
+ const ready=()=>{if(!log.some(l=>l.startsWith('Model yükləndi'))){log.push('Model yükləndi · «Masamda gör» mümkün: '+(mv.canActivateAR?'bəli':'xeyr'));show();}};
+ if(mv.loaded)ready();else mv.addEventListener('load',ready);
+ setTimeout(()=>{if(mv.loaded)ready();},3000);
+})();
 </script>
 </body>
 </html>
